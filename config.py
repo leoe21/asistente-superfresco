@@ -4,8 +4,15 @@ Los valores secretos (el token de Telegram) se leen del archivo .env, que NO se
 sube a GitHub. Copie .env.example con el nombre .env y complételo.
 """
 import os
+import sys
 
 from dotenv import load_dotenv
+
+# En la ventana de Git Bash, Python escribe con otra codificación (las tildes salen
+# dañadas) y demora en mostrar los mensajes. Estas líneas corrigen las dos cosas.
+for flujo in (sys.stdin, sys.stdout, sys.stderr):
+    if flujo is not None and not flujo.isatty():
+        flujo.reconfigure(encoding="utf-8", line_buffering=True)
 
 load_dotenv()  # lee el archivo .env (si existe) y carga sus variables
 

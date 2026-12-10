@@ -54,10 +54,12 @@ asistente_superfresco/
 
 ## Requisitos
 
-1. Python 3.10 o superior.
-2. Ollama, que se descarga de [ollama.com](https://ollama.com) e instala como
-   cualquier programa. Después, en una terminal, se descargan los dos modelos
-   (unos 4 GB en total, una sola vez):
+1. [Git](https://git-scm.com/downloads/win), que en Windows trae la terminal Git Bash.
+2. [Visual Studio Code](https://code.visualstudio.com/download), para ver y editar los archivos.
+3. [Python 3.12](https://www.python.org/downloads/release/python-31210/). En el
+   instalador, marque la casilla "Add python.exe to PATH".
+4. [Ollama](https://ollama.com/download). Después de instalarlo, descargue los
+   dos modelos (unos 4 GB en total, una sola vez):
 
    ```
    ollama pull embeddinggemma
@@ -68,16 +70,33 @@ asistente_superfresco/
    lenguaje que redacta las respuestas. En un equipo con 8 GB de RAM o menos,
    use el modelo liviano `llama3.2:3b` (ver la sección de parámetros).
 
-3. Una cuenta de Telegram, solo para el último paso.
+5. Una cuenta de GitHub y una de Telegram.
+
+## Obtener su copia del proyecto
+
+1. Con la sesión de GitHub iniciada, pulse **Fork** arriba a la derecha de esta
+   página. Desmarque la casilla "Copy the main branch only", para llevarse
+   también la rama con base de datos, y pulse **Create fork**.
+2. En Git Bash, clone su copia (cambie `SU-USUARIO` por su usuario de GitHub):
+
+   ```
+   mkdir -p /c/curso
+   cd /c/curso
+   git clone https://github.com/SU-USUARIO/asistente-superfresco.git
+   cd asistente-superfresco
+   code .
+   ```
 
 ## Instalación
 
-Igual que en el proyecto ETL del Módulo 3, se trabaja en un entorno virtual:
+Todos los comandos se escriben en Git Bash, dentro de la carpeta del proyecto.
+Se trabaja en un entorno virtual, igual que en el proyecto ETL del Módulo 3:
 
 ```
 python -m venv .venv             # 1. crear el entorno (carpeta .venv)
-.venv\Scripts\Activate.ps1       # 2. activarlo (Windows PowerShell)
+source .venv/Scripts/activate    # 2. activarlo (aparece (.venv) en la terminal)
 pip install -r requirements.txt  # 3. instalar las librerías
+cp .env.example .env             # 4. crear el archivo de configuración
 ```
 
 En Mac o Linux el paso 2 es `source .venv/bin/activate`.
@@ -246,8 +265,8 @@ probar el asistente antes de conectarlo a Telegram.
    SuperFresco`) y un nombre de usuario que termine en `bot` (por ejemplo,
    `fresi_superfresco_ana_bot`).
 3. BotFather responde con un token, una cadena del tipo `123456789:AAF...`.
-4. Copie `.env.example` con el nombre `.env` y pegue el token en la línea
-   `TELEGRAM_TOKEN=`.
+4. Abra el archivo `.env` y pegue el token en la línea `TELEGRAM_TOKEN=`.
+   Guarde el archivo.
 5. Corra el bot:
 
    ```
@@ -276,6 +295,19 @@ Todos están en `config.py`:
 
 Los modelos también se pueden cambiar sin tocar el código, con una línea en el
 archivo `.env`, por ejemplo `MODELO_LLM=llama3.2:3b`.
+
+## Rama `con-base-de-datos`: documentos y precios
+
+Esta rama principal (`main`) responde solo con documentos. En la rama
+`con-base-de-datos`, Fresi además consulta los precios de 40 productos en una
+base PostgreSQL. Para verla:
+
+```
+git switch con-base-de-datos     # cambiar a la rama
+git switch main                  # volver
+```
+
+Las instrucciones para correrla están en el README de esa rama.
 
 ## Usar sus propios documentos
 

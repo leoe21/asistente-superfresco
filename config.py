@@ -31,5 +31,8 @@ TAMANO_FRAGMENTO = 600       # caracteres máximos por fragmento
 FRAGMENTOS_A_RECUPERAR = 4   # cuántos fragmentos se le pasan al modelo
 DISTANCIA_MAXIMA = 0.62      # si el fragmento más cercano está más lejos, no hay respuesta
 
+# Base de datos con los precios (PostgreSQL). La clave va en el archivo .env
+DATABASE_URL = os.getenv("DATABASE_URL")
+
 # Canal de Telegram
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")

@@ -296,18 +296,47 @@ Todos están en `config.py`:
 Los modelos también se pueden cambiar sin tocar el código, con una línea en el
 archivo `.env`, por ejemplo `MODELO_LLM=llama3.2:3b`.
 
-## Rama `con-base-de-datos`: documentos y precios
+## Esta rama: documentos y precios
 
-Esta rama principal (`main`) responde solo con documentos. En la rama
-`con-base-de-datos`, Fresi además consulta los precios de 40 productos en una
-base PostgreSQL. Para verla:
+Usted está en la rama `con-base-de-datos`. Además de leer los documentos, Fresi
+consulta los precios de 40 productos en una base PostgreSQL.
 
-```
-git switch con-base-de-datos     # cambiar a la rama
-git switch main                  # volver
-```
+| Pregunta del cliente | Dónde está la respuesta | Cómo se busca |
+|---|---|---|
+| ¿Hasta cuándo puedo devolver una leche? | En un documento Word | Por significado, en la base vectorial |
+| ¿Cuánto cuesta la leche? | En la tabla `producto` | Exacta, con SQL |
 
-Las instrucciones para correrla están en el README de esa rama.
+Los precios no van a la base vectorial: cambian con frecuencia, tienen que ser
+exactos y ya están organizados en filas y columnas.
+
+Se necesita PostgreSQL, el mismo de los módulos anteriores.
+
+1. En DataGrip, cree la base de datos: `CREATE DATABASE fresi;`
+2. En el archivo `.env`, agregue esta línea con su clave de PostgreSQL:
+
+   ```
+   DATABASE_URL=postgresql://postgres:SU_CLAVE@localhost:5432/fresi
+   ```
+
+3. Instale la librería nueva y cargue los productos:
+
+   ```
+   pip install -r requirements.txt
+   python cargar_productos.py
+   ```
+
+4. Pruebe primero la consulta sola y después el asistente completo:
+
+   ```
+   python -m rag.precios "¿Cuánto cuesta la leche?"
+   python preguntar.py
+   ```
+
+Respecto a `main` hay tres archivos nuevos (`datos/productos.sql`,
+`cargar_productos.py` y `rag/precios.py`) y un cambio en `rag/responder.py`:
+si la pregunta es de precio y el producto está en la tabla, el modelo recibe la
+lista de precios; en cualquier otro caso, recibe fragmentos de los documentos.
+Para volver a la versión de solo documentos: `git switch main`.
 
 ## Usar sus propios documentos
 

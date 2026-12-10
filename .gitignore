@@ -1,0 +1,13 @@
+# Entorno virtual y cachés de Python
+.venv/
+__pycache__/
+
+# Secretos: el token de Telegram NUNCA se sube a GitHub
+.env
+
+# La base vectorial se genera con  python indexar.py
+base_vectorial/
+
+# Los documentos se comparten por Drive; en Git solo queda la instrucción
+documentos/*
+!documentos/LEEME.md

@@ -19,9 +19,9 @@ pregunta, y el modelo redacta la respuesta leyendo solo esos fragmentos.
 
 ```
  SE HACE UNA VEZ (indexar.py)
- documentos/ ──► 1. extraer ──► 2. fragmentar ──► 3. vectorizar ──► 4. guardar
- Word y PDF      texto plano    trozos de         cada trozo se     ChromaDB
-                                ~600 caracteres   vuelve un vector  (base_vectorial/)
+ Google Drive ──► 0. conectar ──► 1. extraer ──► 2. fragmentar ──► 3. vectorizar ──► 4. guardar
+ Word y PDF       copia en        texto plano    trozos de         cada trozo se     ChromaDB
+                  documentos/                    ~600 caracteres   vuelve un vector  (base_vectorial/)
 
  SE HACE EN CADA PREGUNTA (preguntar.py o bot_telegram.py)
  pregunta ──► se vectoriza ──► 4. buscar los 4 ──► 5. el modelo redacta ──► respuesta
@@ -36,16 +36,19 @@ puede correr solo para ver qué produce ese paso.
 
 ```
 asistente_superfresco/
-├── documentos/            aquí van los Word y PDF (se descargan de Drive)
+├── documentos/            copia de los Word y PDF que están en Drive
 ├── rag/
+│   ├── drive.py           paso 0: conectarse a Google Drive
 │   ├── extraer.py         paso 1: Word y PDF a texto
 │   ├── fragmentar.py      paso 2: texto a fragmentos
 │   ├── vectorizar.py      paso 3: fragmentos a vectores (embeddings)
 │   ├── base_vectorial.py  paso 4: guardar y buscar en ChromaDB
 │   └── responder.py       paso 5: RAG = buscar + redactar con el modelo
-├── config.py              carpetas, modelos y parámetros
-├── indexar.py             corre los pasos 1 a 4 de una vez
+├── config.py              enlace de Drive, modelos y parámetros
+├── indexar.py             corre los pasos 0 a 4 de una vez
 ├── preguntar.py           conversación con Fresi en la consola
+├── ver_vector.py          ver una palabra o una frase convertida en vector
+├── comparar_modelos.py    la misma pregunta contestada por varios modelos
 ├── comparar_busquedas.py  búsqueda por palabra contra búsqueda por significado
 ├── bot_telegram.py        Fresi en Telegram
 ├── requirements.txt       librerías de Python
@@ -67,8 +70,8 @@ asistente_superfresco/
    ```
 
    `embeddinggemma` convierte texto en vectores y `gemma3:4b` es el modelo de
-   lenguaje que redacta las respuestas. En un equipo con 8 GB de RAM o menos,
-   use el modelo liviano `llama3.2:3b` (ver la sección de parámetros).
+   lenguaje que redacta las respuestas. Según la memoria RAM de su computador
+   puede usar otro (ver "Elegir el modelo según la memoria").
 
 5. Una cuenta de GitHub y una de Telegram.
 
@@ -101,14 +104,29 @@ cp .env.example .env             # 4. crear el archivo de configuración
 
 En Mac o Linux el paso 2 es `source .venv/bin/activate`.
 
-Los documentos no vienen en el repositorio. Descargue la carpeta
-`Documentos_SuperFresco` del Drive del curso y copie los siete archivos dentro
-de `documentos/`.
+Los documentos no vienen en el repositorio: el proyecto se conecta a una carpeta
+de Google Drive y los trae (paso 0).
 
 ## Paso a paso
 
 Todos los comandos se corren desde la carpeta `asistente_superfresco`, con el
 entorno virtual activo.
+
+### Paso 0. Conectar con Google Drive
+
+```
+python -m rag.drive
+```
+
+```
+0. Drive:      conectando... (puede tardar medio minuto)
+0. Drive:      7 documentos copiados en documentos/
+```
+
+`drive.py` entra a la carpeta de Drive indicada en `config.py` (`CARPETA_DRIVE`)
+y deja una copia de sus Word y PDF en `documentos/`. No pide usuario ni
+contraseña porque la carpeta está compartida como "Cualquier persona con el
+enlace". Si no hay conexión, usa los archivos que ya estén en `documentos/`.
 
 ### Paso 1. Extraer el texto
 
@@ -174,22 +192,52 @@ Frase 1 vs frase 2 (mismo tema, otras palabras): 0.640
 Frase 1 vs frase 3 (otro tema):                  0.319
 ```
 
+Para probar con sus propias palabras:
+
+```
+python ver_vector.py
+```
+
+```
+Texto: casa
+  Tokens:      3  (pedazos del texto, más una marca de inicio y otra de fin)
+  Dimensiones: 768
+  Vector:      [-0.219, -0.009, -0.011, 0.011, -0.004, 0.032, ... ]
+
+Texto: hogar
+  ...
+  Parecido con "casa": 0.91
+
+Texto: caza
+  ...
+  Parecido con "casa": 0.68
+```
+
+El modelo no convierte letras en números. Primero parte el texto en tokens
+(pedazos de palabra) y con todos ellos calcula un solo vector de 768
+dimensiones que representa el significado. Por eso "casa" se parece más a
+"hogar", que no comparte casi letras, que a "caza". Un texto largo o uno de una
+sola palabra producen un vector del mismo tamaño.
+
 ### Paso 4. Indexar y buscar
 
 ```
 python indexar.py
 ```
 
-Corre los pasos 1 a 3 sobre todos los documentos y guarda fragmentos y vectores
-en ChromaDB, en la carpeta `base_vectorial/`. Se vuelve a correr cada vez que
-cambian los documentos: borra la colección y la crea de nuevo.
+Trae los documentos de Drive, corre los pasos 1 a 3 sobre todos y guarda
+fragmentos y vectores en ChromaDB, en la carpeta `base_vectorial/`. Se vuelve a
+correr cada vez que cambian los documentos: borra la colección y la crea de
+nuevo.
 
 ```
+0. Drive:      conectando... (puede tardar medio minuto)
+0. Drive:      7 documentos copiados en documentos/
 1. Extraer:    37 bloques de texto
 2. Fragmentar: 72 fragmentos
 3. Vectorizar: 72 vectores de 768 números cada uno
 4. Guardar:    72 fragmentos en la base vectorial
-Listo en 1.2 segundos.
+Listo en 22.9 segundos.
 ```
 
 Con la base creada, se puede buscar sin modelo de lenguaje:
@@ -288,13 +336,43 @@ Todos están en `config.py`:
 
 | Parámetro | Valor | Qué cambia |
 |---|---|---|
+| `CARPETA_DRIVE` | enlace del curso | La carpeta de Google Drive de donde salen los documentos. |
 | `TAMANO_FRAGMENTO` | 600 | Fragmentos más grandes dan más contexto, pero mezclan temas. Después de cambiarlo, corra de nuevo `indexar.py`. |
 | `FRAGMENTOS_A_RECUPERAR` | 4 | Cuántos fragmentos lee el modelo antes de responder. |
 | `DISTANCIA_MAXIMA` | 0.62 | Si Fresi dice "no encuentro" ante preguntas válidas, súbalo; si inventa respuestas, bájelo. |
-| `MODELO_LLM` | gemma3:4b | En equipos de 8 GB, `llama3.2:3b` (más rápido, algo menos preciso). |
+| `MODELO_LLM` | gemma3:4b | El modelo que redacta. Ver la sección siguiente. |
 
-Los modelos también se pueden cambiar sin tocar el código, con una línea en el
-archivo `.env`, por ejemplo `MODELO_LLM=llama3.2:3b`.
+## Elegir el modelo según la memoria
+
+| Memoria RAM del equipo | Modelo | Descarga |
+|---|---|---|
+| 8 GB o menos | `llama3.2:3b` | 2 GB |
+| De 9 a 15 GB | `gemma3:4b` (el de la clase) | 3,4 GB |
+| 16 o 24 GB | `gemma4:12b` | 8 GB |
+| 32 GB o más | `gemma4:26b` | 18 GB |
+
+Se descarga con `ollama pull` y se activa con una línea en el archivo `.env`:
+
+```
+ollama pull gemma4:12b
+```
+
+```
+MODELO_LLM=gemma4:12b
+```
+
+Un modelo más grande entiende mejor, pero ocupa más memoria y tarda más,
+sobre todo en un equipo sin tarjeta gráfica. Para comparar los que tenga
+descargados:
+
+```
+python comparar_modelos.py
+```
+
+Hace la misma pregunta a cada uno: "Vivo en Pasto y voy a pedir un domicilio de
+$130.000. ¿Cuánto pago de envío?". La respuesta correcta es que nada, porque en
+Pasto el domicilio es gratis desde $120.000. En las pruebas, `gemma3:4b`
+respondió que $5.000 y `gemma4:12b` respondió bien.
 
 ## Esta rama: documentos y precios
 
@@ -340,9 +418,13 @@ Para volver a la versión de solo documentos: `git switch main`.
 
 ## Usar sus propios documentos
 
-Ponga los archivos Word o PDF en `documentos/` y corra `python indexar.py`. Git
-no sube esa carpeta: compártala por Drive y ponga el enlace en su README. Dos
-recomendaciones:
+1. Suba sus archivos Word o PDF a una carpeta de su Google Drive.
+2. Compártala como "Cualquier persona con el enlace".
+3. Pegue el enlace en `config.py`, en la línea `CARPETA_DRIVE`.
+4. Corra `python indexar.py`.
+
+Comparta solo documentos que puedan ser públicos: quien tenga el enlace puede
+leerlos. Dos recomendaciones:
 
 - En Word, use los estilos de título (Título 1, Título 2) en lugar de poner el
   texto en negrita: así el programa sabe dónde empieza cada sección.

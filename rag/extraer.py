@@ -82,7 +82,7 @@ def extraer_documentos(carpeta=CARPETA_DOCUMENTOS):
         todos += bloques
     if not todos:
         raise SystemExit(f"No hay documentos con texto en la carpeta '{carpeta}'. "
-                         "Cópielos ahí siguiendo documentos/LEEME.md")
+                         "Tráigalos de Drive con:  python -m rag.drive")
     return todos
 
 

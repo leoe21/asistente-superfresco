@@ -1,18 +1,27 @@
 # Carpeta de documentos
 
-Los documentos no se guardan en este repositorio. Se descargan de la carpeta
-`Documentos_SuperFresco` del Drive del curso (Módulo 4).
+Los documentos no se guardan en este repositorio: viven en Google Drive y el
+proyecto se conecta a esa carpeta para traerlos. Aquí queda la copia que lee.
 
-Copie aquí los siete archivos, directamente en esta carpeta y sin subcarpetas:
+Para traerlos, desde la carpeta del proyecto:
 
-- Club_SuperFresco_Terminos.pdf
-- Domicilios_SuperFresco.docx
-- Politica_Cambios_Devoluciones.pdf
-- Preguntas_Frecuentes.docx
-- Recetario_SuperFresco.pdf
-- Sedes_y_Horarios.docx
-- Volante_Promociones_escaneado.pdf
+    python -m rag.drive
 
-Después, desde la carpeta del proyecto:
+`python indexar.py` también lo hace, antes de cargar la base vectorial. Cuando
+cambie un documento en Drive, basta con correr de nuevo `python indexar.py`.
 
-    python indexar.py
+## Usar su propia carpeta de Drive
+
+1. Cree una carpeta en su Drive y suba sus archivos Word o PDF.
+2. Pulse **Compartir** y, en "Acceso general", elija **Cualquier persona con el
+   enlace**.
+3. Copie el enlace y péguelo en `config.py`, en la línea `CARPETA_DRIVE`.
+4. Corra `python indexar.py`.
+
+Los archivos que estén aquí y no estén en la carpeta de Drive se mueven a
+`documentos_anteriores/`; no se borran.
+
+## Si no hay conexión
+
+El proyecto usa los archivos que ya estén en esta carpeta. También se pueden
+copiar a mano.

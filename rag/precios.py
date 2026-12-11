@@ -15,7 +15,7 @@ from config import DATABASE_URL
 
 # La tabla solo se consulta si la pregunta habla de precios o de lo que se vende
 PALABRAS_DE_PRECIO = {"precio", "precios", "cuesta", "cuestan", "vale", "valen",
-                      "valor", "venden", "vende"}
+                      "valor", "venden", "vende", "costo", "costos", "cuesto", "costar"}
 
 # Palabras de la pregunta que no nombran un producto
 PALABRAS_VACIAS = PALABRAS_DE_PRECIO | {

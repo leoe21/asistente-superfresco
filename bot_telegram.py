@@ -9,6 +9,8 @@ Luego:
 El bot responde mientras este programa esté abierto (Ctrl+C lo detiene).
 """
 import asyncio
+import re
+import unicodedata
 
 from telegram import ReplyKeyboardMarkup, Update
 from telegram.constants import ChatAction
@@ -27,6 +29,25 @@ BOTONES = ReplyKeyboardMarkup([
     ["Quiero una receta económica"],
 ], resize_keyboard=True)
 
+# Palabras de cortesía. Un mensaje que solo tiene estas no es una pregunta.
+CORTESIA = set("hola holi hey saludos buenas buenos buen dia dias tarde tardes noche noches "
+               "que tal como estas esta usted muy bien fresi ok vale listo perfecto genial "
+               "gracias muchas mil amable chao adios hasta luego pronto".split())
+
+
+def contestar_cortesia(texto):
+    """Contesta un saludo, un gracias o una despedida. Si es una pregunta, devuelve None."""
+    texto = unicodedata.normalize("NFD", texto.lower())   # separa las tildes de las letras
+    texto = texto.encode("ascii", "ignore").decode()      # y las quita: "días" queda "dias"
+    palabras = set(re.findall(r"[a-z]+", texto))          # deja solo las palabras
+    if palabras - CORTESIA:                               # sobra alguna palabra: es una pregunta
+        return None
+    if "gracias" in palabras:
+        return "¡Con gusto! 😊 Si tiene otra pregunta, aquí estoy."
+    if palabras & {"chao", "adios", "luego"}:
+        return "¡Hasta pronto! Gracias por escribir a SuperFresco."
+    return BIENVENIDA
+
 
 async def inicio(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Responde al comando /start con la bienvenida y los botones."""
@@ -34,13 +55,17 @@ async def inicio(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def mensaje(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Responde cualquier mensaje de texto usando el RAG."""
+    """Responde cualquier mensaje de texto: la cortesía directo y las preguntas con el RAG."""
     pregunta = update.message.text
+    saludo = contestar_cortesia(pregunta)
+    if saludo:                                                          # un saludo no se busca en los documentos
+        await update.message.reply_text(saludo, reply_markup=BOTONES)
+        return
     await update.message.chat.send_action(ChatAction.TYPING)           # muestra "escribiendo..."
     respuesta, fuentes = await asyncio.to_thread(responder, pregunta)  # el RAG corre sin bloquear el bot
     if fuentes:                                                         # cita el documento más relevante
         respuesta += f"\n\n📄 Fuente: {fuentes[0].split(' (')[0]}"
-    await update.message.reply_text(respuesta)
+    await update.message.reply_text(respuesta, reply_markup=BOTONES)
 
 
 def main():

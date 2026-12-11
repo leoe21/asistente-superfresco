@@ -48,6 +48,7 @@ asistente_superfresco/
 ├── indexar.py             corre los pasos 0 a 4 de una vez
 ├── preguntar.py           conversación con Fresi en la consola
 ├── ver_vector.py          ver una palabra o una frase convertida en vector
+├── ver_base.py            ver las filas guardadas en la base vectorial
 ├── comparar_modelos.py    la misma pregunta contestada por varios modelos
 ├── comparar_busquedas.py  búsqueda por palabra contra búsqueda por significado
 ├── bot_telegram.py        Fresi en Telegram
@@ -238,6 +239,27 @@ nuevo.
 3. Vectorizar: 72 vectores de 768 números cada uno
 4. Guardar:    72 fragmentos en la base vectorial
 Listo en 22.9 segundos.
+```
+
+Para ver lo que quedó guardado, todas las filas con el comienzo de su texto y de
+su vector:
+
+```
+python ver_base.py
+```
+
+```
+id         documento         texto                              vector
+-----------------------------------------------------------------------------------------------
+frag-0000  Club_SuperFresco  Club SuperFresco Términos y co...  [-0.0438, -0.0491, -0.0517, ...]
+frag-0001  Club_SuperFresco  La inscripción es gratuita e i...  [-0.0342, -0.0173, -0.0294, ...]
+frag-0002  Club_SuperFresco  Si el socio olvidó dar su cédu...  [-0.0232, -0.0240, -0.0060, ...]
+```
+
+Y una fila completa, con su id, texto, metadatos y vector:
+
+```
+python ver_base.py frag-0016
 ```
 
 Con la base creada, se puede buscar sin modelo de lenguaje:

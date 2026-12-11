@@ -30,7 +30,7 @@ def armar_contexto(fragmentos):
     return "\n\n".join(f["texto"] for f in fragmentos)
 
 
-def responder(pregunta):
+def responder(pregunta, modelo=MODELO_LLM):
     """Devuelve (respuesta, fuentes) para una pregunta del cliente."""
     fragmentos = buscar(pregunta)                                  # R: recuperar
     if not fragmentos or fragmentos[0]["distancia"] > DISTANCIA_MAXIMA:  # nada se parece a la pregunta:
@@ -40,7 +40,7 @@ def responder(pregunta):
         {"role": "user", "content": f"CONTEXTO:\n{armar_contexto(fragmentos)}\n\n"
                                     f"PREGUNTA DEL CLIENTE: {pregunta}"},   # A: aumentar
     ]
-    salida = ollama.chat(model=MODELO_LLM, messages=mensajes,
+    salida = ollama.chat(model=modelo, messages=mensajes,
                          options={"temperature": 0.2}, think=False)  # G: generar
     fuentes = []
     for f in fragmentos:                                           # documentos usados, sin repetir
